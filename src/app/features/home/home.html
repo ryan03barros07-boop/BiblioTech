@@ -1,0 +1,259 @@
+<!-- CABEÇALHO COMPARTILHADO -->
+<app-header />
+
+<!-- ESTRUTURA PRINCIPAL -->
+<div class="main-container">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <nav class="sidebar-menu">
+      <a routerLink="/home" class="menu-item active">
+        <span class="material-symbols-outlined">home</span>
+        <span>Início</span>
+      </a>
+      <a routerLink="/categorias" class="menu-item">
+        <span class="material-symbols-outlined">grid_view</span>
+        <span>Categorias</span>
+      </a>
+      <a routerLink="/meus-livros" class="menu-item">
+        <span class="material-symbols-outlined">book_2</span>
+        <span>Meus Livros</span>
+      </a>
+      <a routerLink="/perfil" class="menu-item">
+        <span class="material-symbols-outlined">person</span>
+        <span>Perfil</span>
+      </a>
+      <a routerLink="/configuracoes" class="menu-item">
+        <span class="material-symbols-outlined">settings</span>
+        <span>Configurações</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="content">
+
+    <!-- LINHA SUPERIOR: CONTINUE LENDO + QUIZ DE INDICAÇÃO -->
+    <div class="top-cards-row">
+      
+      <!-- SEÇÃO CONTINUE LENDO -->
+      <section class="top-card-col">
+        <h2>Continue Lendo</h2>
+        <div class="continue-card">
+          <img src="img/ia.jpg" alt="Capa do livro" class="continue-cover">
+          <div class="continue-info">
+            <div class="continue-header">
+              <h3>Inteligência Artificial</h3>
+              <span class="material-symbols-outlined more-icon">more_vert</span>
+            </div>
+            <span class="author">Kai-Fu LEE</span>
+            
+            <div class="progress-container">
+              <span class="progress-label">Progresso</span>
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 65%;"></div>
+                </div>
+                <span class="progress-percent">65%</span>
+              </div>
+            </div>
+
+            <a href="https://online.fliphtml5.com/qkuxy/scle/#p=1" target="_blank" class="btn-continue">
+              <span class="material-symbols-outlined">play_arrow</span>
+              <span>Continuar Leitura</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO QUIZ DE INDICAÇÃO DE TI -->
+      <section class="top-card-col">
+        <div class="indicacao-titulo-row">
+          <h2>Quiz: Recomendação de TI</h2>
+          @if (indicacaoService.livroAtual()) {
+            <button type="button" class="btn-trocar-indicacao" (click)="reiniciarQuiz()">
+              <span class="material-symbols-outlined">restart_alt</span>
+              <span>Refazer Quiz</span>
+            </button>
+          }
+        </div>
+
+        <!-- ESTADO 1: CARREGANDO RESULTADO DA API -->
+        @if (indicacaoService.carregando()) {
+          <div class="continue-card quiz-card-box">
+            <div class="quiz-loading">
+              <span class="material-symbols-outlined">auto_awesome</span>
+              <p>Analisando suas respostas e buscando o melhor livro de TI...</p>
+            </div>
+          </div>
+        } 
+        <!-- ESTADO 2: LIVRO RECOMENDADO APÓS O QUIZ -->
+        @else if (indicacaoService.livroAtual(); as indicado) {
+          <div class="continue-card indicacao-card">
+            <img [src]="indicado.capa" [alt]="indicado.titulo" class="continue-cover">
+            <div class="continue-info">
+              <div class="continue-header">
+                <h3 [title]="indicado.titulo">{{ indicado.titulo }}</h3>
+                <span class="tag-api-ti">{{ indicado.tagPerfil }}</span>
+              </div>
+              <span class="author">{{ indicado.autor }}</span>
+              <p class="indicacao-desc">{{ indicado.descricao }}</p>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a [href]="indicado.linkInfo" target="_blank" class="btn-continue">
+                  <span class="material-symbols-outlined">open_in_new</span>
+                  <span>Ver Livro</span>
+                </a>
+                <button 
+                  type="button" 
+                  class="btn-outra-opcao" 
+                  (click)="indicacaoService.gerarIndicacaoPorQuiz(respostasQuiz)">
+                  Outra opção
+                </button>
+              </div>
+            </div>
+          </div>
+        } 
+        <!-- ESTADO 3: PERGUNTAS DO QUIZ (3 PASSOS) -->
+        @else {
+          <div class="continue-card quiz-card-box">
+            <div class="quiz-container">
+              <div class="quiz-topo">
+                <span class="quiz-step-badge">Pergunta {{ passoQuiz() }} de 3</span>
+                <div class="quiz-dots">
+                  <span [class.ativo]="passoQuiz() >= 1"></span>
+                  <span [class.ativo]="passoQuiz() >= 2"></span>
+                  <span [class.ativo]="passoQuiz() >= 3"></span>
+                </div>
+              </div>
+
+              @if (passoQuiz() === 1) {
+                <h3 class="quiz-pergunta">Qual área de TI mais chama sua atenção?</h3>
+                <div class="quiz-opcoes">
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherArea('programacao')">
+                    💻 Programação & Código
+                  </button>
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherArea('ia')">
+                    🤖 Inteligência Artificial
+                  </button>
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherArea('devops')">
+                    ☁️ DevOps & Cloud
+                  </button>
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherArea('seguranca')">
+                    🔒 Cibersegurança
+                  </button>
+                </div>
+              }
+
+              @if (passoQuiz() === 2) {
+                <h3 class="quiz-pergunta">Qual é o seu nível atual nessa área?</h3>
+                <div class="quiz-opcoes">
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherNivel('Iniciante')">
+                    🌱 Iniciante (Começando agora)
+                  </button>
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherNivel('Intermediário')">
+                    🚀 Intermediário (Já pratico)
+                  </button>
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherNivel('Avançado')">
+                    ⚡ Avançado (Quero me aprofundar)
+                  </button>
+                </div>
+              }
+
+              @if (passoQuiz() === 3) {
+                <h3 class="quiz-pergunta">Qual é o seu objetivo principal?</h3>
+                <div class="quiz-opcoes">
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherObjetivo('Fundamentos Teóricos')">
+                    📚 Entender os fundamentos
+                  </button>
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherObjetivo('Prática e Projetos')">
+                    🛠️ Aplicar em projetos reais
+                  </button>
+                  <button type="button" class="quiz-opcao-btn" (click)="escolherObjetivo('Carreira e Boas Práticas')">
+                    🎯 Boas práticas e arquitetura
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
+    </div>
+
+    <!-- SEÇÃO LIVROS EM DESTAQUES -->
+    <section class="highlights-section">
+      <h2>Livros em Destaques</h2>               
+      <div class="books-grid">
+        @for (livro of livroService.livros(); track $index) {
+          <div class="book-card" (click)="modalService.abrirModalLivro(livro)">
+            <img [src]="livro.image" [alt]="livro.nome">
+            <h4>{{livro.nome}}</h4>
+            <span>{{livro.autor}}</span>
+          </div>
+        } 
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+@if (modalService.isOpen()) {
+  <section class="modal-overlay" (click)="modalService.fecharModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <button class="btn-fechar" (click)="modalService.fecharModal()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <div class="modal-content">
+        <img [src]="modalService.livro()?.image" alt="Capa" class="modal-img">
+     
+        <div class="modal-info-detalhe">
+          <h2>{{ modalService.livro()?.nome }}</h2>
+          <span class="modal-autor">{{ modalService.livro()?.autor }}</span>
+          
+          <div class="modal-dados">
+            @if (modalService.livro()?.reserva === true) {
+              <p><strong>Devolução prevista:</strong> {{ modalService.livro()?.devolucao }}</p>
+            }
+
+            <div class="status-container">
+              <strong>Status:</strong> 
+              @if (modalService.livro()?.reserva === true) {
+                <span class="status-badge status-emprestado">Emprestado</span>
+              } @else {
+                <span class="status-badge status-livre">Livre</span>
+              }
+            </div>
+
+            <!-- AÇÕES DO MODAL: RESERVAR E FAVORITAR -->
+            <div style="margin-top: 22px; display: flex; align-items: center; gap: 12px;">
+              @if (modalService.livro()?.reserva === false) {
+                @if (jaSolicitouEsteLivro()) {
+                  <button type="button" class="btn-aguardando" disabled>
+                    Aguardando aprovação
+                  </button>
+                } @else {
+                  <button type="button" class="btn-reservar-modal" (click)="solicitarReservaLivro()">
+                    Solicitar Reserva
+                  </button>
+                }
+              }
+
+              <button 
+                type="button" 
+                (click)="favoritarLivroAtual()"
+                style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; border: 1px solid #ef4444; cursor: pointer; font-weight: bold; font-size: 13px;"
+                [style.background-color]="interacaoService.ehFavorito(modalService.livro()?.nome) ? '#ef4444' : '#ffffff'"
+                [style.color]="interacaoService.ehFavorito(modalService.livro()?.nome) ? '#ffffff' : '#ef4444'">
+                <span class="material-symbols-outlined" style="font-size: 18px;">favorite</span>
+                {{ interacaoService.ehFavorito(modalService.livro()?.nome) ? 'Favoritado' : 'Favoritar' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

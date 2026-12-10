@@ -1,0 +1,388 @@
+/* --- HEADER --- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #0B195C;
+  padding: 22px 40px;
+  border-radius: 0 0 20px 20px;
+  color: white;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-container .logo-img {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+  background: transparent;
+}
+
+.logo-container h1 {
+  font-size: 30px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.texto-biblio {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.texto-tech {
+  color: #00bfff;
+  font-weight: bold;
+}
+
+/* --- HEADER ACTIONS --- */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.action-item .material-symbols-outlined {
+  font-size: 22px;
+}
+
+.account-icon .material-symbols-outlined {
+  font-size: 32px;
+}
+
+/* --- MAIN LAYOUT --- */
+.main-container {
+  display: flex;
+  padding: 20px 30px;
+  gap: 40px;
+}
+
+/* --- SIDEBAR --- */
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 20px;
+  text-decoration: none;
+  color: #000;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 25px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.menu-item .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.menu-item.active {
+  background-color: #0d47a1;
+  color: #ffffff;
+}
+
+.menu-item:hover:not(.active) {
+  background-color: #e0e0e0;
+}
+
+.badge-pendentes {
+  margin-left: auto;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+/* --- CONTEÚDO PRINCIPAL --- */
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 15px;
+}
+
+/* --- CARD DE ADICIONAR --- */
+.continue-card {
+  display: flex;
+  background-color: #f2f2f2;
+  border-radius: 16px;
+  padding: 20px;
+  max-width: 650px;
+  gap: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.continue-card:hover {
+  background-color: #e5e7eb;
+}
+
+.continue-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.continue-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.more-icon {
+  cursor: pointer;
+  color: #000;
+}
+
+/* --- LISTA DE SOLICITAÇÕES --- */
+.sem-solicitacoes {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.lista-solicitacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 750px;
+}
+
+.card-solicitacao {
+  display: flex;
+  gap: 18px;
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+  align-items: center;
+}
+
+.capa-solicitacao {
+  width: 75px;
+  height: 105px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.info-solicitacao {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.topo-solicitacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.topo-solicitacao h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.info-solicitacao p {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.texto-devolucao {
+  color: #0d47a1 !important;
+}
+
+.status-tag {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.status-tag.pendente {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.status-tag.aprovada {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.status-tag.recusada {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.botoes-solicitacao {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-aprovar,
+.btn-recusar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-aprovar {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.btn-recusar {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.btn-aprovar:hover,
+.btn-recusar:hover {
+  opacity: 0.9;
+}
+
+.btn-aprovar .material-symbols-outlined,
+.btn-recusar .material-symbols-outlined {
+  font-size: 18px;
+}
+
+/* --- FORMULÁRIO NO MODAL --- */
+.form-livro {
+  width: 100%;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #1e293b;
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="date"],
+.form-group select {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-size: 0.9rem;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.form-group input::placeholder {
+  color: #94a3b8;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #2563eb;
+  background-color: #ffffff;
+}
+
+.checkbox-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.checkbox-group input[type="checkbox"] {
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.erro {
+  color: #ef4444;
+  font-size: 0.75rem;
+}
+
+.btn-salvar {
+  margin-top: 8px;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-salvar:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-salvar:disabled {
+  background-color: #cbd5e1;
+  cursor: not-allowed;
+}

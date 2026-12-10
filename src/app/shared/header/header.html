@@ -1,0 +1,104 @@
+<header class="header">
+  <div class="logo-container" routerLink="/home" style="cursor: pointer;">
+    <img src="img/logo.png" alt="Logo BiblioTech" class="logo-img">
+    <h1>
+      <span class="texto-biblio">Biblio</span><span class="texto-tech">Tech</span>
+    </h1>
+  </div>
+
+  <div class="search">
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="Pesquisar Livros"
+      [(ngModel)]="termoBusca"
+      (focus)="exibirResultados()"
+      (blur)="esconderResultados()"
+    />
+    <label for="searchInput">
+      <span class="material-symbols-outlined">search</span>
+    </label>
+
+    @if (mostrarResultados) {
+      <div class="search-resultado">
+        @for (livro of livrosFiltrados; track livro.nome) {
+          <div class="search-item" (click)="selecionarLivro(livro)">
+            <img [src]="livro.image" [alt]="livro.nome">
+            <div class="search-item-info">
+              <strong>{{ livro.nome }}</strong>
+              <small>{{ livro.autor }}</small>
+            </div>
+          </div>
+        } @empty {
+          <div class="sem-resultados">Nenhum livro encontrado</div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="header-actions">
+    <!-- FAVORITOS -->
+    <div class="header-dropdown-wrapper">
+      <button type="button" class="action-btn-header" (click)="toggleDropdown('favoritos', $event)">
+        <span class="material-symbols-outlined">favorite</span>
+        <span>Favoritos</span>
+      </button>
+
+      @if (dropdownAberto() === 'favoritos') {
+        <div class="header-dropdown" (click)="$event.stopPropagation()">
+          <div class="dropdown-header">
+            <span>Meus Favoritos ({{ interacaoService.meusFavoritos().length }})</span>
+          </div>
+
+          @for (fav of interacaoService.meusFavoritos(); track fav.nome) {
+            <div class="fav-item">
+              <img [src]="fav.image" [alt]="fav.nome" (click)="selecionarLivro(fav)">
+              <div class="fav-item-info" (click)="selecionarLivro(fav)">
+                <strong>{{ fav.nome }}</strong>
+                <small>{{ fav.autor }}</small>
+              </div>
+              <button type="button" class="btn-remover-fav" (click)="interacaoService.alternarFavorito(fav)" title="Remover">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          } @empty {
+            <div class="dropdown-vazio">Nenhum livro favoritado ainda.</div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- NOTIFICAÇÕES -->
+    <div class="header-dropdown-wrapper">
+      <button type="button" class="action-btn-header" (click)="toggleDropdown('notificacoes', $event)">
+        <span class="material-symbols-outlined">notifications</span>
+        @if (interacaoService.naoLidasCount() > 0) {
+          <span class="badge-notif">{{ interacaoService.naoLidasCount() }}</span>
+        }
+        <span>Notificação</span>
+      </button>
+
+      @if (dropdownAberto() === 'notificacoes') {
+        <div class="header-dropdown" (click)="$event.stopPropagation()">
+          <div class="dropdown-header">
+            <span>Notificações</span>
+          </div>
+
+          @for (notif of interacaoService.minhasNotificacoes(); track notif.id) {
+            <div class="notif-item" [ngClass]="notif.tipo">
+              <strong>{{ notif.titulo }}</strong>
+              <p>{{ notif.mensagem }}</p>
+              <small>{{ notif.data }}</small>
+            </div>
+          } @empty {
+            <div class="dropdown-vazio">Nenhuma notificação no momento.</div>
+          }
+        </div>
+      }
+    </div>
+
+    <a routerLink="/perfil" class="action-item account-icon">
+      <span class="material-symbols-outlined">account_circle</span>
+    </a>
+  </div>
+</header>

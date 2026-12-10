@@ -1,0 +1,415 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.menu-item.active {
+  background-color: #0d47a1 !important;
+  color: #ffffff !important;
+}
+
+body {
+    background-color: #f7f8fc;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.3); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; 
+}
+
+.modal-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    width: 650px;
+    max-width: 90%;
+    height: 380px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-fechar {
+    position: absolute; 
+    top: 15px; right: 15px;
+    background: none; border: none;
+    cursor: pointer; color: #666;
+}
+.btn-fechar .material-symbols-outlined { font-size: 28px; }
+
+.modal-content {
+    display: flex;
+    height: 100%;
+}
+
+.modal-img {
+    width: 250px;
+    height: 100%;
+    object-fit: cover;
+}
+
+.modal-info-detalhe {
+    padding: 50px 30px 30px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.modal-info-detalhe h2 { 
+    font-size: 18px; 
+    color: #000; 
+    margin: 0 0 15px 0; 
+}
+
+.modal-autor { 
+    font-size: 16px !important; 
+    color: #888 !important; 
+    margin: -8px 2px 5px 0 !important; 
+}
+
+.modal-dados p { font-size: 16px; color: #333; margin: 10px 0; }
+
+.status-container { display: flex; align-items: center; gap: 10px; margin-top: 15px; font-size: 16px; color: #333; }
+
+.status-badge, p {
+    color: white;
+    padding: 6px 18px;
+    border-radius: 200px;
+    font-weight: bold;
+    font-size: 14px;
+}   
+
+.status-entregue, .status-livre { background-color: #007bff; } 
+.status-emprestado { background-color: #ff9800; } 
+
+/* Dark Mode Tconfig */
+body.dark-theme .big-gear {
+    background-color: #121212;
+}
+
+body.dark-theme {
+    background-color: #121212;
+    transition: background-color 0.3s;
+}
+
+body.dark-theme .settings-card,
+body.dark-theme .sidebar {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    transition: background-color 0.3s;
+}
+
+body.dark-theme .settings-title,
+body.dark-theme .config-text,
+body.dark-theme .menu-item {
+    color: #ffffff;
+}
+
+body.dark-theme .config-info .material-symbols-outlined,
+body.dark-theme .menu-item .material-symbols-outlined {
+    color: #00bfff;
+}
+
+/* Dark Mode TCategorias */
+body.dark-theme .category-card {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    transition: background-color 0.3s;
+}
+
+body.dark-theme .category-title {
+    color: #ffffff;
+}
+
+body.dark-theme .category-card .divisor {
+    border-top: 1px solid #333;
+}
+
+/* Dark Mode TMeus-Livros */
+body.dark-theme .livros-section h3 {
+    color: #ffffff;
+}
+
+body.dark-theme .livro-card {
+    background-color: #1e1e1e;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-theme .livro-info h4 {
+    color: #ffffff;
+}
+
+body.dark-theme .livro-info p {
+    color: #aaaaaa;
+}
+
+body.dark-theme .livro-info h3 {
+    color: #f7f8fc;
+}
+
+/* Dark Mode TMeus-Livros Cont */
+body.dark-theme .modal-card { background-color: #1e1e1e; }
+body.dark-theme .modal-info-detalhe h2,
+body.dark-theme .modal-dados p,
+body.dark-theme .status-container,
+body.dark-theme .btn-fechar { color: #ffffff; }
+body.dark-theme .modal-autor { color: #aaaaaa; }
+
+/* Dark Mode: TDesafio */
+body.dark-theme .titulo-sessao h2 { color: #ffffff; }
+body.dark-theme .cartao-desafio-vazio { background-color: #1e1e1e; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); }
+body.dark-theme .icone-medalha { color: #00bfff; }
+
+/* Cor do icone do perfil */
+body.dark-theme .material-symbols-outlined {
+    color: #00bfff;
+}
+
+body.dark-theme .continue-card {
+    background-color: #333333;
+}
+
+body.dark-theme .name {
+    color: #ffffff;
+}
+
+/* Dark Mode: Tela de Perfil (Card de Contato e Inputs) */
+body.dark-theme .cartao-contato {
+    background-color: #1e1e1e;
+    box-shadow: 0 7px 14px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-theme .contato-item {
+    border-bottom: 1px solid #333333;
+}
+
+body.dark-theme .contato-item strong {
+    color: #ffffff;
+}
+
+body.dark-theme .contato-item span:not(.material-symbols-outlined) {
+    color: #cccccc;
+}
+
+body.dark-theme .editar-btn {
+    background-color: #1e1e1e;
+    color: #00bfff;
+    border-color: #00bfff;
+}
+
+body.dark-theme .editar-btn:hover {
+    background-color: #2a2a2a;
+}
+
+body.dark-theme .input-edit-nome,
+body.dark-theme .input-edit-contato {
+    background-color: #2c2c2c;
+    color: #ffffff;
+    border-color: #00bfff;
+}
+
+/* --- DROPDOWNS DO HEADER (FAVORITOS E NOTIFICAÇÕES) --- */
+.header-dropdown-wrapper {
+  position: relative;
+}
+
+.action-btn-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  position: relative;
+  padding: 6px 10px;
+  border-radius: 20px;
+  transition: background-color 0.2s;
+}
+
+.action-btn-header:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.badge-notif {
+  position: absolute;
+  top: -2px;
+  left: 22px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 5px;
+  border-radius: 10px;
+  line-height: 1;
+}
+
+.header-dropdown {
+  position: absolute;
+  top: 120%;
+  right: 0;
+  width: 320px;
+  max-height: 380px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  color: #1e293b;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  z-index: 2000;
+  padding: 14px;
+}
+
+.dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+  font-weight: bold;
+  color: #0B195C;
+}
+
+.btn-limpar-notif {
+  background: none;
+  border: none;
+  color: #0d47a1;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.dropdown-vazio {
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  padding: 20px 10px;
+}
+
+.fav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.fav-item:hover {
+  background-color: #f1f5f9;
+}
+
+.fav-item img {
+  width: 38px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.fav-item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.fav-item-info strong {
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.fav-item-info small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.btn-remover-fav {
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.notif-item {
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border-left: 4px solid #0d47a1;
+  background-color: #f8fafc;
+}
+
+.notif-item.aprovado { border-left-color: #16a34a; }
+.notif-item.recusado { border-left-color: #dc2626; }
+.notif-item.atraso { border-left-color: #ef4444; background-color: #fef2f2; }
+.notif-item.aviso { border-left-color: #f59e0b; }
+
+.notif-item strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 3px;
+  color: #0f172a;
+}
+
+.notif-item p {
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: normal;
+  color: #475569;
+  line-height: 1.3;
+}
+
+.notif-item small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+/* Dark Mode para os Dropdowns */
+body.dark-theme .header-dropdown {
+  background-color: #1e1e1e;
+  color: #ffffff;
+  border: 1px solid #333;
+}
+
+body.dark-theme .dropdown-header {
+  color: #00bfff;
+  border-bottom-color: #333;
+}
+
+body.dark-theme .fav-item:hover {
+  background-color: #2a2a2a;
+}
+
+body.dark-theme .fav-item-info strong,
+body.dark-theme .notif-item strong {
+  color: #ffffff;
+}
+
+body.dark-theme .notif-item {
+  background-color: #262626;
+}
+
+body.dark-theme .notif-item p {
+  color: #cbd5e1;
+}
+/* Dark Mode: Quiz de Recomendação */
+body.dark-theme .quiz-pergunta,
+body.dark-theme .indicacao-card h3 { color: #ffffff; }
+body.dark-theme .quiz-opcao-btn { background-color: #262626; color: #f1f5f9; border-color: #404040; }
+body.dark-theme .quiz-opcao-btn:hover { border-color: #00bfff; color: #00bfff; }
+body.dark-theme .indicacao-desc { color: #cbd5e1 !important; }

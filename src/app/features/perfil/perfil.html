@@ -1,0 +1,195 @@
+<!-- CABEÇALHO COMPARTILHADO -->
+<app-header />
+
+<div class="main-container">
+
+  <!-- MENU LATERAL -->
+  <aside class="sidebar">
+    <nav class="sidebar-menu">
+      <a routerLink="/home" class="menu-item">
+        <span class="material-symbols-outlined">home</span>
+        <span>Início</span>
+      </a>
+
+      <a routerLink="/categorias" class="menu-item">
+        <span class="material-symbols-outlined">grid_view</span>
+        <span>Categorias</span>
+      </a>
+
+      <a routerLink="/meus-livros" class="menu-item">
+        <span class="material-symbols-outlined">book_2</span>
+        <span>Meus Livros</span>
+      </a>
+
+      <a routerLink="/perfil" class="menu-item active">
+        <span class="material-symbols-outlined">person</span>
+        <span>Perfil</span>
+      </a>
+
+      <a routerLink="/configuracoes" class="menu-item">
+        <span class="material-symbols-outlined">settings</span>
+        <span>Configurações</span>
+      </a>
+
+      <button type="button" (click)="sair()" class="menu-item" style="border: none; background: transparent; cursor: pointer; text-align: left;">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Sair</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <main class="content">
+
+    <!-- TÍTULO -->
+    <div class="titulo-sessao">
+      <span class="material-symbols-outlined">person</span>
+      <h2>Perfil</h2>
+    </div>
+
+    <!-- ÁREA DOS DOIS CARDS -->
+    @if (aluno) {
+      <div class="perfil-layout">
+
+        <!-- CARD DO PERFIL -->
+        <div class="cartao-desafio-vazio">
+
+          <!-- AVATAR COM BOTÃO DE TROCAR FOTO -->
+          <div class="avatar-wrapper" (click)="fileInput.click()" title="Clique para alterar a foto">
+            <div class="avatar-container">
+              <img
+                [src]="aluno.foto || 'img/belo.jpg'"
+                alt="Foto de Perfil do Usuario"
+                class="avatar"
+              >
+              <div class="avatar-overlay">
+                <span class="material-symbols-outlined">photo_camera</span>
+                <span>Alterar foto</span>
+              </div>
+            </div>
+            <button type="button" class="btn-camera-badge" aria-label="Alterar foto de perfil">
+              <span class="material-symbols-outlined">photo_camera</span>
+            </button>
+            <input 
+              #fileInput 
+              type="file" 
+              accept="image/*" 
+              style="display: none;" 
+              (change)="alterarFoto($event)"
+            >
+          </div>
+
+          @if (!editando()) {
+            <h2 class="name">{{ aluno.nome }}</h2>
+          } @else {
+            <input type="text" [(ngModel)]="dadosEdicao.nome" class="input-edit-nome" placeholder="Seu nome">
+          }
+
+          <!-- IDENTIFICAÇÃO -->
+          <div class="info-box">
+
+            <h3 class="info-title">Identificação</h3>
+
+            <div class="info-row">
+              <span class="label">Matrícula:</span>
+              <span class="value">{{ aluno.matricula }}</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Data de Nascimento:</span>
+              @if (!editando()) {
+                <span class="value">{{ aluno.dataNascimento }}</span>
+              } @else {
+                <input type="text" [(ngModel)]="dadosEdicao.dataNascimento" class="input-edit" placeholder="DD/MM/AAAA">
+              }
+            </div>
+
+            <div class="info-row">
+              <span class="label">Estado natal:</span>
+              @if (!editando()) {
+                <span class="value">{{ aluno.estadoNatal }}</span>
+              } @else {
+                <input type="text" [(ngModel)]="dadosEdicao.estadoNatal" class="input-edit" placeholder="Ex: RJ">
+              }
+            </div>
+
+            <div class="info-row">
+              <span class="label">Naturalidade:</span>
+              @if (!editando()) {
+                <span class="value">{{ aluno.naturalidade }}</span>
+              } @else {
+                <input type="text" [(ngModel)]="dadosEdicao.naturalidade" class="input-edit" placeholder="Ex: Brasileiro">
+              }
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- CARD DE CONTATO -->
+        <section class="cartao-contato">
+
+          <div class="contato-header">
+            Contato
+          </div>
+
+          <!-- EMAIL -->
+          <div class="contato-item">
+            <span class="material-symbols-outlined contato-icon">mail</span>
+            <div>
+              <strong>E-mail</strong>
+              @if (!editando()) {
+                <span>{{ aluno.email }}</span>
+              } @else {
+                <input type="email" [(ngModel)]="dadosEdicao.email" class="input-edit-contato">
+              }
+            </div>
+          </div>
+
+          <!-- TELEFONE -->
+          <div class="contato-item">
+            <span class="material-symbols-outlined contato-icon">call</span>
+            <div>
+              <strong>Telefone</strong>
+              @if (!editando()) {
+                <span>{{ aluno.telefone }}</span>
+              } @else {
+                <input type="text" [(ngModel)]="dadosEdicao.telefone" class="input-edit-contato" placeholder="(00) 00000-0000">
+              }
+            </div>
+          </div>
+
+          <!-- ENDEREÇO -->
+          <div class="contato-item">
+            <span class="material-symbols-outlined contato-icon">location_on</span>
+            <div>
+              <strong>Endereço</strong>
+              @if (!editando()) {
+                <span>{{ aluno.endereco }}</span>
+              } @else {
+                <input type="text" [(ngModel)]="dadosEdicao.endereco" class="input-edit-contato" placeholder="Bairro - UF">
+              }
+            </div>
+          </div>
+
+          <!-- BOTÕES -->
+          @if (!editando()) {
+            <button type="button" class="editar-btn" (click)="ativarEdicao()">
+              <span class="material-symbols-outlined">edit_square</span>
+              Editar informação
+            </button>
+          } @else {
+            <div class="acoes-edicao">
+              <button type="button" class="btn-salvar-perfil" (click)="salvarEdicao()">Salvar</button>
+              <button type="button" class="btn-cancelar-perfil" (click)="cancelarEdicao()">Cancelar</button>
+            </div>
+          }
+
+        </section>
+
+      </div>
+    }
+
+  </main>
+
+</div>

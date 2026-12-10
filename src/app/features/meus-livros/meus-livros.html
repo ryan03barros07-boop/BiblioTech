@@ -1,0 +1,129 @@
+<!-- CABEÇALHO COMPARTILHADO -->
+<app-header />
+
+<div class="main-container">
+  
+  <aside class="sidebar">
+    <nav class="sidebar-menu">
+      <a routerLink="/home" class="menu-item"><span class="material-symbols-outlined">home</span><span>Início</span></a>
+      <a routerLink="/categorias" class="menu-item"><span class="material-symbols-outlined">grid_view</span><span>Categorias</span></a>
+      <a routerLink="/meus-livros" class="menu-item active"><span class="material-symbols-outlined">book_2</span><span>Meus Livros</span></a>
+      <a routerLink="/perfil" class="menu-item"><span class="material-symbols-outlined">person</span><span>Perfil</span></a>
+      <a routerLink="/configuracoes" class="menu-item"><span class="material-symbols-outlined">settings</span><span>Configurações</span></a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="meus-livros-container">
+      
+      <!-- SEÇÃO: AGUARDANDO APROVAÇÃO -->
+      @if (livrosPendentes().length > 0) {
+        <section class="livros-section">
+          <h3>Aguardando Aprovação do Administrador</h3>
+          <div class="livros-grid">
+            @for (item of livrosPendentes(); track item.id) {
+              <div class="livro-card" (click)="abrirModal(item)">
+                <img [src]="item.livroImagem" [alt]="item.livroTitulo">
+                <div class="livro-info">
+                  <h4>{{ item.livroTitulo }}</h4>
+                  <p>{{ item.livroAutor }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- SEÇÃO: LIVROS EMPRESTADOS -->
+      <section class="livros-section">
+        <h3>Livros Emprestados</h3>
+        @if (livrosEmprestados().length === 0) {
+          <p style="color: #666; font-size: 14px;">Você não possui nenhum livro emprestado no momento.</p>
+        } @else {
+          <div class="livros-grid">
+            @for (item of livrosEmprestados(); track item.id) {
+              <div class="livro-card" (click)="abrirModal(item)">
+                <img [src]="item.livroImagem" [alt]="item.livroTitulo">
+                <div class="livro-info">
+                  <h4>{{ item.livroTitulo }}</h4>
+                  <p>{{ item.livroAutor }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- SEÇÃO: LIVROS ENTREGUES -->
+      <section class="livros-section">
+        <h3>Livros Entregues</h3>
+        @if (livrosEntregues().length === 0) {
+          <p style="color: #666; font-size: 14px;">Nenhum livro devolvido ainda.</p>
+        } @else {
+          <div class="livros-grid">
+            @for (item of livrosEntregues(); track item.id) {
+              <div class="livro-card" (click)="abrirModal(item)">
+                <img [src]="item.livroImagem" [alt]="item.livroTitulo">
+                <div class="livro-info">
+                  <h4>{{ item.livroTitulo }}</h4>
+                  <p>{{ item.livroAutor }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+    </div>
+
+    <!-- MODAL DE DETALHES -->
+    @if (modalAberto && livroAtual) {
+      <div class="modal-overlay" (click)="fecharModal()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          
+          <button class="btn-fechar" (click)="fecharModal()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+
+          <div class="modal-content">
+            <img [src]="livroAtual.livroImagem" alt="Capa" class="modal-img">
+            <div class="modal-info-detalhe">
+              <h2>{{ livroAtual.livroTitulo }}</h2>
+              <p class="modal-autor">{{ livroAtual.livroAutor }}</p>
+              <div class="modal-dados">
+                @if (livroAtual.dataDevolucao) {
+                  <p>
+                    <strong>{{ livroAtual.status === 'Entregue' ? 'Devolvido em:' : 'Devolução prevista:' }}</strong> 
+                    {{ livroAtual.dataDevolucao }}
+                  </p>
+                }
+                <div class="status-container">
+                  <strong>Status:</strong> 
+                  <span 
+                    class="status-badge" 
+                    [ngClass]="{
+                      'status-entregue': livroAtual.status === 'Entregue',
+                      'status-emprestado': livroAtual.status === 'Aprovada' || livroAtual.status === 'Pendente'
+                    }">
+                    {{ livroAtual.status === 'Aprovada' ? 'Emprestado' : livroAtual.status }}
+                  </span>
+                </div>
+
+                @if (livroAtual.status === 'Aprovada') {
+                  <div style="margin-top: 20px;">
+                    <button 
+                      type="button" 
+                      (click)="devolver(livroAtual.id)"
+                      style="background-color: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                      Devolver Livro
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>

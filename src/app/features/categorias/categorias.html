@@ -1,0 +1,147 @@
+<!-- CABEÇALHO COMPARTILHADO -->
+<app-header />
+
+<div class="main-container">
+  <aside class="sidebar">
+    <nav class="sidebar-menu">
+      <a routerLink="/home" class="menu-item">
+        <span class="material-symbols-outlined">home</span>
+        <span>Início</span>
+      </a>
+      <a routerLink="/categorias" class="menu-item active">
+        <span class="material-symbols-outlined">grid_view</span>
+        <span>Categorias</span>
+      </a>
+      <a routerLink="/meus-livros" class="menu-item">
+        <span class="material-symbols-outlined">book_2</span>
+        <span>Meus Livros</span>
+      </a>
+      <a routerLink="/perfil" class="menu-item">
+        <span class="material-symbols-outlined">person</span>
+        <span>Perfil</span>
+      </a>
+      <a routerLink="/configuracoes" class="menu-item">
+        <span class="material-symbols-outlined">settings</span>
+        <span>Configurações</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="category-card">
+      <div class="category-header">
+        <span class="material-symbols-outlined header-icon">grid_view</span>
+        <h2 class="category-title">CATEGORIAS</h2>
+      </div>
+
+      <hr class="divisor">
+
+      <div class="categorias-lista">
+        <div class="categoria-secao">
+          <h3 class="nome-categoria">Tecnologia & Programação</h3>
+          <div class="livros-grid">
+            @for (Livro of categoriaFiltrar('Tecnologia & Programação'); track Livro.nome) {
+              <div class="card-livro" (click)="modalService.abrirModalLivro(Livro)">
+                <div class="capa-container">
+                  <img [src]="Livro.image" [alt]="Livro.nome" class="capa-livro">
+                </div>
+                <h4 class="título-livro">{{ Livro.nome }}</h4>
+                <span class="autor-livro">{{ Livro.autor }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="categoria-secao">
+          <h3 class="nome-categoria">Devops & Infraestrutura</h3>
+          <div class="livros-grid">
+            @for (Livro of categoriaFiltrar('Devops & Infraestrutura'); track Livro.nome) {
+              <div class="card-livro" (click)="modalService.abrirModalLivro(Livro)">
+                <div class="capa-container">
+                  <img [src]="Livro.image" [alt]="Livro.nome" class="capa-livro">
+                </div>
+                <h4 class="título-livro">{{ Livro.nome }}</h4>
+                <span class="autor-livro">{{ Livro.autor }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="categoria-secao">
+          <h3 class="nome-categoria">Inteligência Artificial</h3>
+          <div class="livros-grid">
+            @for (Livro of categoriaFiltrar('Inteligência Artificial'); track Livro.nome) {
+              <div class="card-livro" (click)="modalService.abrirModalLivro(Livro)">
+                <div class="capa-container">
+                  <img [src]="Livro.image" [alt]="Livro.nome" class="capa-livro">
+                </div>
+                <h4 class="título-livro">{{ Livro.nome }}</h4>
+                <span class="autor-livro">{{ Livro.autor }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE DETALHES DO LIVRO -->
+    @if (modalService.isOpen()) {
+      <section class="modal-overlay" (click)="modalService.fecharModal()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <button class="btn-fechar" (click)="modalService.fecharModal()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        
+          <div class="modal-content">
+            <img [src]="modalService.livro()?.image" alt="Capa" class="modal-img">
+          
+            <div class="modal-info-detalhe">
+              <h2>{{ modalService.livro()?.nome }}</h2>
+              <span class="modal-autor">{{ modalService.livro()?.autor }}</span>
+
+              <div class="modal-dados">
+                @if (modalService.livro()?.reserva === true) {
+                  <p><strong>Devolução prevista:</strong> {{ modalService.livro()?.devolucao }}</p>
+                }
+
+                <div class="status-container">
+                  <strong>Status:</strong> 
+                  @if (modalService.livro()?.reserva === true) {
+                    <span class="status-badge status-emprestado">Emprestado</span>
+                  } @else {
+                    <span class="status-badge status-livre">Livre</span>
+                  }
+                </div>
+
+                <!-- AÇÕES DO MODAL: RESERVAR E FAVORITAR -->
+                <div style="margin-top: 22px; display: flex; align-items: center; gap: 12px;">
+                  @if (modalService.livro()?.reserva === false) {
+                    @if (jaSolicitouEsteLivro()) {
+                      <button type="button" style="background-color: #f59e0b; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; font-size: 13px;" disabled>
+                        Aguardando aprovação
+                      </button>
+                    } @else {
+                      <button type="button" style="background-color: #0d47a1; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;" (click)="solicitarReservaLivro()">
+                        Solicitar Reserva
+                      </button>
+                    }
+                  }
+
+                  <button 
+                    type="button" 
+                    (click)="favoritarLivroAtual()"
+                    style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; border: 1px solid #ef4444; cursor: pointer; font-weight: bold; font-size: 13px;"
+                    [style.background-color]="interacaoService.ehFavorito(modalService.livro()?.nome) ? '#ef4444' : '#ffffff'"
+                    [style.color]="interacaoService.ehFavorito(modalService.livro()?.nome) ? '#ffffff' : '#ef4444'">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">favorite</span>
+                    {{ interacaoService.ehFavorito(modalService.livro()?.nome) ? 'Favoritado' : 'Favoritar' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+  </main>
+</div>
