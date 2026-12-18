@@ -48,6 +48,21 @@
 
       <hr class="divisor">
 
+      <!-- TEMA DE NATAL -->
+      <div class="config-row">
+        <div class="config-info">
+          <span class="material-symbols-outlined">forest</span>
+          <span class="config-text">{{ textos.temaNatal }}</span>
+        </div>
+        
+        <label class="switch">
+          <input type="checkbox" id="natalToggle" [checked]="temaNatalAtivo" (change)="alternarTemaNatal($event)">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <hr class="divisor">
+
       <div class="config-row">
         <div class="config-info">
           <span class="material-symbols-outlined">language</span>

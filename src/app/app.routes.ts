@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, adminGuard } from './core/services/guards/auth.guard';
+
 export const routes: Routes = [
   {
     path: '',
@@ -9,7 +10,7 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./features/login/login').then(l => l.LoginComponent)
-  }, 
+  },
   {
     path: 'home',
     canActivate: [authGuard],
@@ -29,7 +30,7 @@ export const routes: Routes = [
     path: 'categorias',
     canActivate: [authGuard],
     loadComponent: () => import('./features/categorias/categorias').then(c => c.CategoriasComponent)
-  },  
+  },
   {
     path: 'configuracoes',
     canActivate: [authGuard],
@@ -39,5 +40,9 @@ export const routes: Routes = [
     path: 'ADM',
     canActivate: [adminGuard],
     loadComponent: () => import('./features/admin/admin/admin').then(ad => ad.AdminComponent)
+  },
+  {
+    path: '**',
+    redirectTo: '/login'
   }
 ];

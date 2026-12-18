@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import * as bcrypt from 'bcrypt';
 
 export type AlunoDocument = HydratedDocument<Aluno>;
 
@@ -37,3 +38,11 @@ export class Aluno {
 }
 
 export const AlunoSchema = SchemaFactory.createForClass(Aluno);
+
+// Hook que criptografa a senha automaticamente antes de salvar no banco
+AlunoSchema.pre('save', async function () {
+  if (!this.isModified('senha')) return;
+
+  const salt = await bcrypt.genSalt(10);
+  this.senha = await bcrypt.hash(this.senha, salt);
+});

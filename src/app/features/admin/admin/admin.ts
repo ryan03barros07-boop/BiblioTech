@@ -1,122 +1,153 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { ModalService } from '../../../core/services/modal.service';
-import { Livro, livrosService } from '../../../core/services/livro.service';
-import { AuthService } from '../../../core/services/auth.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AuthService, Aluno } from '../../../core/services/auth.service';
+import { livrosService } from '../../../core/services/livro.service';
 import { ReservaService } from '../../../core/services/reserva.service';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-admin',
-  imports: [ReactiveFormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './admin.html',
-  styleUrl: './admin.css',
+  styleUrl: './admin.css'
 })
 export class AdminComponent {
-  livroService = inject(livrosService);
-  modalService = inject(ModalService);
   authService = inject(AuthService);
+  livroService = inject(livrosService);
   reservaService = inject(ReservaService);
-  private fb = inject(FormBuilder);
 
-  // Controla qual aba da sidebar está selecionada
-  abaAtiva = signal<'livros' | 'alunos' | 'solicitacoes'>('livros');
+  abaAtiva = signal<'solicitacoes' | 'livros' | 'alunos'>('solicitacoes');
 
-  // Controla qual formulário será exibido dentro do modal
-  tipoModal = signal<'livro' | 'aluno'>('livro');
-
-  // Contador de solicitações pendentes para exibir na badge do menu
-  totalPendentes = computed(() =>
+  // --- DASHBOARD (INDICADORES EM TEMPO REAL) ---
+  totalLivros = computed(() => this.livroService.livros().length);
+  livrosEmprestados = computed(() => this.livroService.livros().filter(l => l.reserva === true).length);
+  livrosDisponiveis = computed(() => this.livroService.livros().filter(l => l.reserva === false).length);
+  totalAlunos = computed(() => this.authService.alunos().length);
+  solicitacoesPendentes = computed(() =>
     this.reservaService.solicitacoes().filter(s => s.status === 'Pendente').length
   );
 
-  // Formulário de Livros
-  livroForm = this.fb.group({
-    nome: ['', [Validators.required, Validators.minLength(2)]],
-    autor: ['', [Validators.required]],
-    categoria: ['', [Validators.required]],
-    image: ['', [Validators.required]],
-    devolucao: [''],
-    reserva: [false, [Validators.required]],
-    status: ['Disponível']
+  sucessoAluno = false;
+  mensagemAluno = '';
+
+  novoLivro = {
+    nome: '',
+    autor: '',
+    categoria: 'Tecnologia & Programação',
+    image: 'img/algoritmos.jpg'
+  };
+
+  novoAluno: Aluno = {
+    nome: '',
+    matricula: '',
+    senha: '',
+    email: '',
+    telefone: '',
+    endereco: '',
+    dataNascimento: 'Não informado',
+    estadoNatal: '',
+    naturalidade: 'Brasileiro(a)'
+  };
+
+  buscaAluno = signal<string>('');
+  alunoEmEdicao = signal<Aluno | null>(null);
+  dadosEdicaoAluno: Partial<Aluno> = {};
+
+  alunosFiltrados = computed(() => {
+    const termo = this.buscaAluno().toLowerCase().trim();
+    const lista = this.authService.alunos();
+    if (!termo) return lista;
+
+    return lista.filter(
+      a =>
+        a.nome.toLowerCase().includes(termo) ||
+        a.matricula.toLowerCase().includes(termo)
+    );
   });
 
-  // Formulário de Alunos
-  alunoForm = this.fb.group({
-    nome: ['', [Validators.required, Validators.minLength(3)]],
-    matricula: ['', [Validators.required]],
-    email: ['', [Validators.required, Validators.email]],
-    senha: ['', [Validators.required, Validators.minLength(6)]]
-  });
-
-  selecionarAba(aba: 'livros' | 'alunos' | 'solicitacoes'): void {
-    this.abaAtiva.set(aba);
-  }
-
-  abrirModalCadastro(tipo: 'livro' | 'aluno'): void {
-    this.tipoModal.set(tipo);
-    this.modalService.abriModal();
-  }
-
-  validaReserva(reservado: boolean): string {
-    if (reservado) {
-      return this.livroService.calcularDevolucao();
-    }
-    return '';
-  }
-
-  onSubmitLivro(): void {
-    if (this.livroForm.invalid) {
-      this.livroForm.markAllAsTouched();
+  cadastrarLivro(): void {
+    if (!this.novoLivro.nome.trim() || !this.novoLivro.autor.trim()) {
+      alert('Preencha o nome e o autor do livro.');
       return;
     }
 
-    const formValues = this.livroForm.value;
-    const dataDevolucao = this.validaReserva(!!formValues.reserva);
-
-    const novoLivro: Livro = {
-      nome: formValues.nome!,
-      autor: formValues.autor!,
-      devolucao: dataDevolucao,
-      reserva: formValues.reserva ?? false,
-      categoria: formValues.categoria!,
-      image: formValues.image!,
-    };
-
-    this.livroService.adicionarLivro(novoLivro);
-    this.livroForm.reset({ status: 'Disponível', reserva: false });
-    this.modalService.fecharModal();
-  }
-
-  onSubmitAluno(): void {
-    if (this.alunoForm.invalid) {
-      this.alunoForm.markAllAsTouched();
-      return;
-    }
-
-    const formValues = this.alunoForm.value;
-    const resultado = this.authService.cadastrarAluno({
-      nome: formValues.nome!,
-      matricula: formValues.matricula!,
-      email: formValues.email!,
-      senha: formValues.senha!
+    this.livroService.adicionarLivro({
+      nome: this.novoLivro.nome,
+      autor: this.novoLivro.autor,
+      categoria: this.novoLivro.categoria,
+      image: this.novoLivro.image || 'img/algoritmos.jpg',
+      reserva: false,
+      devolucao: this.livroService.calcularDevolucao()
     });
 
-    if (!resultado.sucesso) {
-      alert(resultado.mensagem);
+    alert('Livro cadastrado com sucesso!');
+    this.novoLivro = {
+      nome: '',
+      autor: '',
+      categoria: 'Tecnologia & Programação',
+      image: 'img/algoritmos.jpg'
+    };
+  }
+
+  cadastrarAluno(): void {
+    if (!this.novoAluno.nome.trim() || !this.novoAluno.matricula.trim() || !this.novoAluno.senha.trim()) {
+      this.sucessoAluno = false;
+      this.mensagemAluno = 'Preencha Nome, Matrícula e Senha do aluno.';
       return;
     }
 
-    alert(resultado.mensagem);
-    this.alunoForm.reset();
-    this.modalService.fecharModal();
+    const res = this.authService.cadastrarAluno({ ...this.novoAluno });
+    this.sucessoAluno = res.sucesso;
+    this.mensagemAluno = res.mensagem;
+
+    if (res.sucesso) {
+      this.novoAluno = {
+        nome: '',
+        matricula: '',
+        senha: '',
+        email: '',
+        telefone: '',
+        endereco: '',
+        dataNascimento: 'Não informado',
+        estadoNatal: '',
+        naturalidade: 'Brasileiro(a)'
+      };
+    }
   }
 
-  aprovarReserva(id: string): void {
-    this.reservaService.aprovarSolicitacao(id);
+  abrirEdicaoAluno(aluno: Aluno): void {
+    this.alunoEmEdicao.set(aluno);
+    this.dadosEdicaoAluno = { ...aluno };
   }
 
-  recusarReserva(id: string): void {
-    this.reservaService.recusarSolicitacao(id);
+  fecharEdicaoAluno(): void {
+    this.alunoEmEdicao.set(null);
+    this.dadosEdicaoAluno = {};
+  }
+
+  salvarEdicaoAluno(): void {
+    const original = this.alunoEmEdicao();
+    if (!original) return;
+
+    this.authService.editarAlunoAdmin(original.matricula, this.dadosEdicaoAluno);
+    alert('Dados do aluno atualizados!');
+    this.fecharEdicaoAluno();
+  }
+
+  resetarSenha(aluno: Aluno): void {
+    const novaSenha = prompt(`Digite a nova senha para ${aluno.nome} (Matrícula: ${aluno.matricula}):`, '123456');
+    if (novaSenha && novaSenha.trim()) {
+      this.authService.resetarSenhaAluno(aluno.matricula, novaSenha.trim());
+      alert(`Senha de ${aluno.nome} redefinida com sucesso!`);
+    }
+  }
+
+  excluirAluno(aluno: Aluno): void {
+    const confirmar = confirm(`Tem certeza que deseja remover o cadastro de "${aluno.nome}" (Matrícula: ${aluno.matricula})?`);
+    if (confirmar) {
+      this.authService.removerAluno(aluno.matricula);
+    }
   }
 
   sair(): void {

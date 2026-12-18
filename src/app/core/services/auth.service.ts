@@ -1,17 +1,17 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 export interface Aluno {
   nome: string;
   matricula: string;
-  email: string;
   senha: string;
+  email: string;
+  telefone: string;
+  endereco: string;
+  dataNascimento: string;
+  estadoNatal: string;
+  naturalidade: string;
   foto?: string;
-  dataNascimento?: string;
-  estadoNatal?: string;
-  naturalidade?: string;
-  telefone?: string;
-  endereco?: string;
 }
 
 @Injectable({
@@ -20,34 +20,38 @@ export interface Aluno {
 export class AuthService {
   private readonly STORAGE_ALUNOS = 'bibliotech_alunos';
   private readonly STORAGE_LOGADO = 'bibliotech_usuario_logado';
+  private readonly STORAGE_ADMIN = 'bibliotech_admin_logado';
 
-  // Signal com o aluno logado no momento (reativo para toda a aplicação)
+  private router = inject(Router);
+
+  alunos = signal<Aluno[]>(this.carregarAlunos());
   usuarioLogado = signal<Aluno | null>(this.carregarUsuarioLogado());
-  isAdmin = signal<boolean>(localStorage.getItem('bibliotech_admin') === 'true');
+  isAdmin = signal<boolean>(localStorage.getItem(this.STORAGE_ADMIN) === 'true');
 
-  constructor(private router: Router) {
-    this.inicializarAlunosPadrao();
-  }
-
-  // Garante que já exista pelo menos um aluno de teste no navegador
-  private inicializarAlunosPadrao(): void {
-    if (!localStorage.getItem(this.STORAGE_ALUNOS)) {
-      const padrao: Aluno[] = [
-        {
-          nome: 'Ryan Barros',
-          matricula: '20261001',
-          email: 'Ryan@gmail.com',
-          senha: '123',
-          foto: 'img/belo.jpg',
-          dataNascimento: '09/10/2006',
-          estadoNatal: 'RJ',
-          naturalidade: 'Brasileiro',
-          telefone: '(21) 4002-8922',
-          endereco: 'Catumbi - RJ'
-        }
-      ];
-      localStorage.setItem(this.STORAGE_ALUNOS, JSON.stringify(padrao));
+  private carregarAlunos(): Aluno[] {
+    const dados = localStorage.getItem(this.STORAGE_ALUNOS);
+    if (dados) {
+      const lista = JSON.parse(dados);
+      if (lista.length > 0) return lista;
     }
+
+    // Aluno padrão inicial para login rápido
+    const iniciais: Aluno[] = [
+      {
+        nome: 'Miguel Pereira',
+        matricula: '12',
+        senha: '123456',
+        email: 'miguel.pereira@bibliotech.com',
+        telefone: '(21) 99999-8888',
+        endereco: 'Centro, Rio de Janeiro - RJ',
+        dataNascimento: '15/05/2006',
+        estadoNatal: 'Rio de Janeiro',
+        naturalidade: 'Brasileiro',
+        foto: 'img/belo.jpg'
+      }
+    ];
+    localStorage.setItem(this.STORAGE_ALUNOS, JSON.stringify(iniciais));
+    return iniciais;
   }
 
   private carregarUsuarioLogado(): Aluno | null {
@@ -55,91 +59,94 @@ export class AuthService {
     return dados ? JSON.parse(dados) : null;
   }
 
-  getAlunos(): Aluno[] {
-    const dados = localStorage.getItem(this.STORAGE_ALUNOS);
-    return dados ? JSON.parse(dados) : [];
+  private salvarAlunos(lista: Aluno[]): void {
+    localStorage.setItem(this.STORAGE_ALUNOS, JSON.stringify(lista));
+    this.alunos.set(lista);
   }
 
-  // Chamado pelo Admin para criar novo login
-  cadastrarAluno(novoAluno: Aluno): { sucesso: boolean; mensagem: string } {
-    const alunos = this.getAlunos();
-    
-    if (alunos.some(a => a.matricula === novoAluno.matricula)) {
-      return { sucesso: false, mensagem: 'Já existe um aluno com esta matrícula!' };
-    }
+  login(identificador: string, senha: string): { sucesso: boolean; tipo?: 'admin' | 'aluno'; mensagem: string } {
+    const idLimpo = identificador.trim();
+    const senhaLimpa = senha.trim();
 
-    const alunoCompleto: Aluno = {
-      ...novoAluno,
-      foto: novoAluno.foto || 'img/belo.jpg',
-      dataNascimento: 'Não informado',
-      estadoNatal: 'Não informado',
-      naturalidade: 'Brasileiro(a)',
-      telefone: 'Não informado',
-      endereco: 'Não informado'
-    };
-
-    alunos.push(alunoCompleto);
-    localStorage.setItem(this.STORAGE_ALUNOS, JSON.stringify(alunos));
-    return { sucesso: true, mensagem: 'Aluno cadastrado com sucesso!' };
-  }
-
-  // Validação obrigatória no Login
-  login(matricula: string, senha: string): { sucesso: boolean; mensagem: string } {
-    const mat = matricula.trim();
-    const sen = senha.trim();
-
-    if (!mat || !sen) {
-      return { sucesso: false, mensagem: 'Preencha a matrícula e a senha!' };
-    }
-
-    // Login de Administrador
-    if (mat === 'adminRodrigo' && sen === 'admin123') {
-      this.isAdmin.set(true);
-      this.usuarioLogado.set(null);
-      localStorage.setItem('bibliotech_admin', 'true');
+    if (idLimpo === 'adminRodrigo' && senhaLimpa === 'admin123') {
+      localStorage.setItem(this.STORAGE_ADMIN, 'true');
       localStorage.removeItem(this.STORAGE_LOGADO);
-      this.router.navigate(['/ADM']);
-      return { sucesso: true, mensagem: '' };
+      this.usuarioLogado.set(null);
+      this.isAdmin.set(true);
+      return { sucesso: true, tipo: 'admin', mensagem: '' };
     }
 
-    // Busca aluno cadastrado
-    const alunos = this.getAlunos();
-    const alunoEncontrado = alunos.find(a => a.matricula === mat && a.senha === sen);
+    const encontrado = this.alunos().find(
+      a => a.matricula === idLimpo && a.senha === senhaLimpa
+    );
 
-    if (alunoEncontrado) {
+    if (encontrado) {
+      localStorage.setItem(this.STORAGE_LOGADO, JSON.stringify(encontrado));
+      localStorage.removeItem(this.STORAGE_ADMIN);
+      this.usuarioLogado.set(encontrado);
       this.isAdmin.set(false);
-      localStorage.removeItem('bibliotech_admin');
-      this.usuarioLogado.set(alunoEncontrado);
-      localStorage.setItem(this.STORAGE_LOGADO, JSON.stringify(alunoEncontrado));
-      this.router.navigate(['/home']);
-      return { sucesso: true, mensagem: '' };
+      return { sucesso: true, tipo: 'aluno', mensagem: '' };
     }
 
     return { sucesso: false, mensagem: 'Matrícula ou senha inválidos!' };
   }
 
-  // Salva alterações feitas pelo aluno na tela de Perfil
+  cadastrarAluno(novo: Aluno): { sucesso: boolean; mensagem: string } {
+    const existe = this.alunos().some(a => a.matricula === novo.matricula);
+    if (existe) {
+      return { sucesso: false, mensagem: 'Já existe um aluno cadastrado com essa matrícula!' };
+    }
+    this.salvarAlunos([...this.alunos(), novo]);
+    return { sucesso: true, mensagem: 'Aluno cadastrado com sucesso!' };
+  }
+
   atualizarPerfil(dadosAtualizados: Partial<Aluno>): void {
     const atual = this.usuarioLogado();
     if (!atual) return;
 
-    const alunoEditado: Aluno = { ...atual, ...dadosAtualizados };
-
-    // Atualiza na lista geral de alunos
-    const alunos = this.getAlunos().map(a =>
-      a.matricula === atual.matricula ? alunoEditado : a
+    const atualizado: Aluno = { ...atual, ...dadosAtualizados };
+    const novaLista = this.alunos().map(a =>
+      a.matricula === atual.matricula ? atualizado : a
     );
 
-    localStorage.setItem(this.STORAGE_ALUNOS, JSON.stringify(alunos));
-    localStorage.setItem(this.STORAGE_LOGADO, JSON.stringify(alunoEditado));
-    this.usuarioLogado.set(alunoEditado);
+    this.salvarAlunos(novaLista);
+    localStorage.setItem(this.STORAGE_LOGADO, JSON.stringify(atualizado));
+    this.usuarioLogado.set(atualizado);
+  }
+
+  editarAlunoAdmin(matriculaOriginal: string, dados: Partial<Aluno>): void {
+    const novaLista = this.alunos().map(a =>
+      a.matricula === matriculaOriginal ? { ...a, ...dados } : a
+    );
+    this.salvarAlunos(novaLista);
+
+    if (this.usuarioLogado()?.matricula === matriculaOriginal) {
+      const atualizado =
+        novaLista.find(a => a.matricula === (dados.matricula || matriculaOriginal)) || null;
+      if (atualizado) {
+        localStorage.setItem(this.STORAGE_LOGADO, JSON.stringify(atualizado));
+        this.usuarioLogado.set(atualizado);
+      }
+    }
+  }
+
+  resetarSenhaAluno(matricula: string, novaSenha: string): void {
+    const novaLista = this.alunos().map(a =>
+      a.matricula === matricula ? { ...a, senha: novaSenha } : a
+    );
+    this.salvarAlunos(novaLista);
+  }
+
+  removerAluno(matricula: string): void {
+    const novaLista = this.alunos().filter(a => a.matricula !== matricula);
+    this.salvarAlunos(novaLista);
   }
 
   logout(): void {
+    localStorage.removeItem(this.STORAGE_LOGADO);
+    localStorage.removeItem(this.STORAGE_ADMIN);
     this.usuarioLogado.set(null);
     this.isAdmin.set(false);
-    localStorage.removeItem(this.STORAGE_LOGADO);
-    localStorage.removeItem('bibliotech_admin');
     this.router.navigate(['/login']);
   }
 }
